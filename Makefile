@@ -6,8 +6,10 @@ setup:
 	mise exec -- poetry install --with dev
 
 # Generate Python stubs from .proto files
-generate:
-	mise exec -- poetry run python scripts/generate.py
+generate: clean
+	mise exec -- buf generate
+	@# buf doesn't create __init__.py — add them so packages are importable
+	find src/puragtory/v1 src/osv -type d -exec touch {}/__init__.py \;
 
 # Lint protos (buf) and Python (ruff)
 lint:

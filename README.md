@@ -10,7 +10,7 @@ Includes two services:
 |--------|----------------------------------------------------------|
 | mise   | Pins and installs Python, Poetry, and buf                |
 | Poetry | Manages Python dependencies and virtualenv               |
-| buf    | Manages proto dependencies (googleapis), lints, and checks breaking changes |
+| buf    | Proto deps, codegen, linting, and breaking-change checks |
 
 ## Prerequisites
 
@@ -46,6 +46,7 @@ mise exec -- poetry run python -m puragtory.osv_client query requests PyPI 2.30.
 ```
 .mise.toml                          # Pinned tool versions
 buf.yaml                            # buf module config + googleapis dep
+buf.gen.yaml                        # buf codegen config (remote plugins)
 buf.lock                            # buf dependency lock file
 pyproject.toml                      # Poetry config, deps, ruff, pytest
 Makefile                            # All commands in one place
@@ -55,9 +56,6 @@ proto/
   vulnerability.proto               # OSV vulnerability schema (third-party)
   importfinding.proto               # OSV import findings (third-party)
   osv/v1/osv_service_v1.proto       # OSV gRPC service (third-party)
-
-scripts/
-  generate.py                       # buf export + grpc_tools.protoc codegen
 
 src/
   puragtory/
@@ -92,40 +90,44 @@ tests/
 
 ## How codegen works
 
-1. **`buf export`** flattens all protos (ours + BSR dependencies like googleapis)
-   into a temporary directory.
-2. **`grpc_tools.protoc`** compiles our proto files using the exported directory
-   as the include path, producing `_pb2.py` and `_pb2_grpc.py` stubs in `src/`.
-3. Well-known types (`google/protobuf/*`) are resolved from `grpc_tools/_proto/`,
-   while `google/api/*` comes from the buf-managed googleapis dependency.
+`buf generate` does everything. The config in `buf.gen.yaml` uses
+[BSR remote plugins](https://buf.build/docs/generate/overview) — no local
+protoc or grpcio-tools needed:
 
-This hybrid approach is necessary because `grpcio-tools` bundles the gRPC Python
-plugin inside a shared library rather than exposing a standalone binary that buf
-could invoke directly.
+```yaml
+plugins:
+  - remote: buf.build/protocolbuffers/python:v29.3   # _pb2.py stubs
+    out: src
+  - remote: buf.build/grpc/python:v1.70.0            # _pb2_grpc.py stubs
+    out: src
+```
 
-## How buf manages dependencies
+Plugin versions are pinned to match the `protobuf` and `grpcio` pip packages.
+When bumping either, update the corresponding plugin version in `buf.gen.yaml`.
 
-`buf.yaml` declares a dependency on `buf.build/googleapis/googleapis`:
+## How buf manages proto dependencies
+
+`buf.yaml` declares a dependency on `buf.build/googleapis/googleapis` for
+`google/api/annotations.proto`. The corresponding Python runtime stubs come
+from the `googleapis-common-protos` pip package.
 
 ```yaml
 deps:
   - buf.build/googleapis/googleapis
 ```
 
-Running `buf dep update` downloads and locks the dependency. The corresponding
-Python runtime stubs come from the `googleapis-common-protos` pip package
-(added via Poetry).
+Run `buf dep update` after adding or changing deps.
 
 ## Adding new protos
 
 1. Create your `.proto` file under `proto/`.
-2. If it imports from a BSR module (e.g. `buf.build/envoyproxy/protoc-gen-validate`),
-   add the dep to `buf.yaml` and run `buf dep update`.
-3. Add the proto's relative path to `OUR_PROTOS` in `scripts/generate.py`.
-4. If codegen creates a new package directory under `src/`, add it to `GEN_DIRS`
-   in `generate.py`, the `clean` target in `Makefile`, and `exclude` in
-   `pyproject.toml` (ruff).
-5. Run `make generate && make lint && make test`.
+2. If it imports from a BSR module, add the dep to `buf.yaml` and run
+   `buf dep update`.
+3. If codegen creates a new package directory under `src/`, add it to:
+   - `clean` target in `Makefile`
+   - `__init__.py` touch in the `generate` target
+   - `exclude` list in `pyproject.toml` (ruff)
+4. Run `make generate && make lint && make test`.
 
 ## Updating dependencies
 

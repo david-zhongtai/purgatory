@@ -4,14 +4,13 @@ version = "0.1.0"
 description = "gRPC service with buf-managed protobuf codegen"
 requires-python = ">=3.12"
 dependencies = [
-    "grpcio>=1.70,<2",
-    "protobuf>=5,<6",
-    "googleapis-common-protos (>=1.73.0,<2.0.0)",
+    "grpcio (>=1.70,<2)",
+    "protobuf (>=5.29,<6)",
+    "googleapis-common-protos (>=1.73,<2)",
 ]
 
 [dependency-groups]
 dev = [
-    "grpcio-tools>=1.70,<2",
     "pytest>=8,<9",
     "ruff>=0.9,<1",
 ]

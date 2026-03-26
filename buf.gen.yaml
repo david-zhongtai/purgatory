@@ -1,8 +1,6 @@
 version: v2
-# NOTE: Code generation is handled by `make generate` (via grpc_tools.protoc)
-# because grpcio-tools bundles the gRPC Python plugin inside a shared library
-# rather than exposing a standalone protoc-gen-grpc_python binary.
-#
-# buf is used for linting and breaking-change detection:
-#   buf lint
-#   buf breaking --against .git#branch=main
+plugins:
+  - remote: buf.build/protocolbuffers/python:v29.3
+    out: src
+  - remote: buf.build/grpc/python:v1.70.0
+    out: src
