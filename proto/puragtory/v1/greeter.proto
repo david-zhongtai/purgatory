@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package puragtory.v1;
+
+// Request message for the Greet RPC.
+message GreetRequest {
+  // Name of the person to greet.
+  string name = 1;
+}
+
+// Response message for the Greet RPC.
+message GreetResponse {
+  // The greeting message.
+  string message = 1;
+}
+
+// A simple greeting service.
+service GreeterService {
+  // Sends a greeting.
+  rpc Greet(GreetRequest) returns (GreetResponse);
+}

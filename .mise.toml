@@ -1,0 +1,4 @@
+[tools]
+python = "3.12.13"
+poetry = "2.3.2"
+buf = "1.66.1"

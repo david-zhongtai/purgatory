@@ -1,0 +1,31 @@
+[project]
+name = "puragtory"
+version = "0.1.0"
+description = "gRPC service with buf-managed protobuf codegen"
+requires-python = ">=3.12"
+dependencies = [
+    "grpcio>=1.70,<2",
+    "protobuf>=5,<6",
+]
+
+[dependency-groups]
+dev = [
+    "grpcio-tools>=1.70,<2",
+    "pytest>=8,<9",
+    "ruff>=0.9,<1",
+]
+
+[tool.poetry]
+packages = [{ include = "puragtory", from = "src" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+src = ["src"]
+line-length = 99
+exclude = ["src/puragtory/v1"]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
