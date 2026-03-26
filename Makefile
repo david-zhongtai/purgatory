@@ -1,4 +1,4 @@
-.PHONY: setup generate lint test serve client clean
+.PHONY: setup generate lint test serve serve-osv client clean
 
 # Install all tooling and dependencies
 setup:
@@ -32,7 +32,12 @@ NAME ?= world
 client:
 	mise exec -- poetry run python -m puragtory.client $(NAME)
 
+# Start the OSV vulnerability server (port 50052)
+serve-osv: generate
+	mise exec -- poetry run python -m puragtory.osv_server
+
 # Remove generated code and caches
 clean:
-	rm -rf src/puragtory/v1/ .pytest_cache/ dist/
+	rm -rf src/puragtory/v1/ src/osv/ .pytest_cache/ dist/
+	rm -f src/vulnerability_pb2*.py src/importfinding_pb2*.py
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

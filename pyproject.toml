@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "grpcio>=1.70,<2",
     "protobuf>=5,<6",
+    "googleapis-common-protos (>=1.73.0,<2.0.0)",
 ]
 
 [dependency-groups]
@@ -16,7 +17,14 @@ dev = [
 ]
 
 [tool.poetry]
-packages = [{ include = "puragtory", from = "src" }]
+packages = [
+    { include = "puragtory", from = "src" },
+    { include = "osv", from = "src" },
+    { include = "vulnerability_pb2.py", from = "src" },
+    { include = "vulnerability_pb2_grpc.py", from = "src" },
+    { include = "importfinding_pb2.py", from = "src" },
+    { include = "importfinding_pb2_grpc.py", from = "src" },
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -24,7 +32,7 @@ testpaths = ["tests"]
 [tool.ruff]
 src = ["src"]
 line-length = 99
-exclude = ["src/puragtory/v1"]
+exclude = ["src/puragtory/v1", "src/osv", "src/*_pb2*.py"]
 
 [build-system]
 requires = ["poetry-core"]
